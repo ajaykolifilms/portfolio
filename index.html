@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&amp;display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: #fff; font-family: 'Outfit', sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    video { display: block; }
+
+    .grid-cell { cursor: pointer; }
+    .video-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      transition: opacity 0.4s ease;
+    }
+    .grid-cell:hover .scrim { opacity: 0; }
+  </style>
+</helmet>
+
+<div style="background: #fff; min-height: 100vh; color: #111;">
+
+  <!-- 2×2 Video Grid -->
+  <div style="position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0;">
+
+    <!-- Overlaid header -->
+    <span style="position: absolute; top: 28px; left: 40px; z-index: 10; font-size: 24px; font-weight: 500; letter-spacing: 0.13em; text-transform: lowercase; color: #fff; pointer-events: none;">ajay koli</span>
+
+    <sc-for list="{{ projects }}" as="proj" hint-placeholder-count="4">
+      <div class="grid-cell" data-grid-cell="">
+        <div style="position: relative; aspect-ratio: 16/9; background: #0d0d0d; overflow: hidden;">
+
+          <!-- Video -->
+          <video muted="" loop="" preload="none" playsinline="" data-src="{{ proj.src }}" style="width: 100%; height: 100%; object-fit: cover;"></video>
+
+          <!-- Hover overlay -->
+          <div class="video-overlay">
+            <!-- Scrim -->
+            <div class="scrim"></div>
+            <!-- Text row -->
+            <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 22px 24px; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px;">
+              <span style="font-size: 16px; font-weight: 700; color: #DDD; line-height: 1.25; text-align: left; flex: 1;">{{ proj.brand }}</span>
+              <span style="font-size: 14px; font-weight: 400; color: #DDD; line-height: 1.25; text-align: right; flex-shrink: 0; opacity: 0.85;">{{ proj.role }}</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <!-- Bio -->
+  <section style="padding: 88px 40px 80px; max-width: 740px;">
+    <p style="font-size: 18px; font-weight: 300; line-height: 1.85; color: #111; text-wrap: pretty; margin: 0 0 28px 0;">Ajay Koli is a filmmaker who lives and works in Mumbai.</p>
+    <p style="font-size: 18px; font-weight: 300; line-height: 1.85; color: #111; text-wrap: pretty; margin: 0 0 28px 0;">His films travel quietly between documentary and fiction, carrying with them a certain honesty of gaze. He is drawn to stories that lie beyond the loud and familiar narratives of the world, choosing instead to observe lives in their ordinary depth and strangeness. Across film, fashion, and commercial work, his style remains spare, intimate, and attentive to detail.</p>
+    <p style="font-size: 18px; font-weight: 300; line-height: 1.85; color: #111; text-wrap: pretty; margin: 0;">Before turning to cinema, he studied Chemical Engineering at IIT Bombay. Later, he went on to study Film and Video Communication at NID Ahmedabad. During his years there, he co-created <em>Coal India</em>, an early work that was selected at internationally respected festivals including IDFA, Cinéma Vérité, CinemAmbiente, Planet in Focus, Kinofest Lünen, FIFE Paris, Filmer le Travail, and other international documentary and independent film festivals across Europe, South America, and Asia.</p>
+  </section>
+
+  <!-- Footer -->
+  <footer style="border-top: 1px solid #e2e2e2; padding: 32px 40px 60px;">
+    <a href="mailto:ajaykolifilms@gmail.com" style="font-size: 16px; font-weight: 400; color: #111; text-decoration: none; letter-spacing: 0.01em;">ajaykolifilms@gmail.com</a>
+  </footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {};
+
+  renderVals() {
+    // Fill in src, brand, and role for each project.
+    // For Google Drive: get the file ID from the share link and use:
+    //   https://drive.google.com/uc?id=FILE_ID
+    const projects = [
+      { src: 'uploads/coal%20india%20teasers%20720p.mp4', brand: 'Coal India', role: 'Director & Cinematographer' },
+      { src: 'uploads/ourorbors%20teaser%20720p.mp4', brand: 'Ouroboros', role: 'Cinematographer' },
+      { src: 'uploads/ASHISH%20teaser%20720p.mp4', brand: 'ASHISH', role: 'Cinematographer & Editor' },
+      { src: 'uploads/w%20goa%20teasre%20720.mp4', brand: 'W. Goa', role: 'Director & Editor' },
+      { src: 'uploads/alf%20teaser%20720p.mp4', brand: 'ALF', role: 'Director, Cinematographer & Editor' },
+      { src: 'uploads/organic%20basicss%20teaser%20720p.mp4', brand: 'Organic Basics', role: 'Cinematographer & Editor' },
+      { src: 'uploads/rubberband%20teaser%20720p.mp4', brand: 'Rubberband', role: 'Director, Cinematographer & Editor' },
+      { src: '', brand: '', role: '' },
+    ];
+    return { projects };
+  }
+
+  componentDidMount() {
+    document.querySelectorAll('[data-grid-cell]').forEach(cell => {
+      const video = cell.querySelector('video');
+      if (!video) return;
+
+      const dataSrc = video.getAttribute('data-src');
+      // Load metadata + first frame so each tile shows a still poster
+      if (dataSrc) {
+        video.loop = true;
+        video.src = dataSrc;
+        // Safety net: if loop ever drops, restart while hovered
+        video.addEventListener('ended', () => {
+          if (cell.matches(':hover')) { video.currentTime = 0; video.play().catch(() => {}); }
+        });
+        video.addEventListener('loadedmetadata', () => {
+          try { video.currentTime = 0.05; } catch (e) {}
+        }, { once: true });
+        video.load();
+      }
+
+      cell.addEventListener('mouseenter', () => {
+        if (video.src && video.getAttribute('data-src')) {
+          video.play().catch(() => {});
+        }
+      });
+
+      cell.addEventListener('mouseleave', () => {
+        if (video.getAttribute('data-src')) {
+          video.pause();
+          video.currentTime = 0.05;
+        }
+      });
+    });
+  }
+}
+</script>
+</body>
+</html>
